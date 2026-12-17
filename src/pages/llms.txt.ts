@@ -68,7 +68,8 @@ export function GET() {
     link('/about/', 'About', 'Who runs the site.'),
     link('/privacy-policy/', 'Privacy Policy', 'What the site and the app collect (answers stay on the device; analytics only with consent).'),
     link('/terms-conditions/', 'Terms & Conditions', ''),
-    `- [Sitemap](${abs('/sitemap.xml')}): every page in every language.`,
+    link('/sitemap/', 'Sitemap', 'Every page on the site, grouped by topic.'),
+    `- [XML sitemap](${abs('/sitemap.xml')}): every page in every language.`,
     '',
   ];
   return new Response(lines.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

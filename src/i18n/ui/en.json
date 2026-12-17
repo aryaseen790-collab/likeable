@@ -274,5 +274,25 @@
   "hero.wayOnline": "Take it online",
   "hero.wayOnlineText": "Right here in your browser. No sign-up.",
   "hero.wayApp": "Get the Android app",
-  "hero.wayAppText": "Free · {size} MB · results saved on your phone"
+  "hero.wayAppText": "Free · {size} MB · results saved on your phone",
+
+  "meta.sitemapTitle": "Sitemap: Every Page on Likeable Person Test",
+  "meta.sitemapDescription": "Find every page on Likeable Person Test in one place: the free test, guides, articles by topic, the Android app and information about the site.",
+  "sitemap.crumb": "Sitemap",
+  "sitemap.title": "Every page, <em>in one place</em>",
+  "sitemap.lead": "All {n} pages on the site, grouped by what you want to do. New here? Start with the free test.",
+  "sitemap.jump": "Jump to a section",
+  "sitemap.start": "Start here",
+  "sitemap.test": "Take the free Likeable Person Test",
+  "sitemap.testNote": "25 questions · about 5 minutes · no sign-up",
+  "sitemap.guideNote": "Everything about the test and what it measures",
+  "sitemap.resultsNote": "What your score and each dimension mean",
+  "sitemap.appNote": "Take the test on Android and track your results",
+  "sitemap.articles": "Articles by topic",
+  "sitemap.site": "About the site",
+  "sitemap.legal": "Legal",
+  "sitemap.languages": "Other languages",
+  "sitemap.languagesText": "This sitemap is also available in these languages.",
+  "sitemap.machines": "For search engines and AI tools:",
+  "footer.sitemap": "Sitemap"
 }

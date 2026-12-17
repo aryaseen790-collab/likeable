@@ -1,0 +1,191 @@
+---
+// Human-readable sitemap (/sitemap/): every page a visitor can reach, grouped by
+// purpose. Search engines get the XML sitemaps (/sitemap.xml) instead.
+import Base from '../../layouts/Base.astro';
+import CtaBand from '../CtaBand.astro';
+import { categories, posts as enPosts, site } from '../../lib/data';
+import { t, lpath, alternates, blogPostsIn, postIn, categoryName, formatDateIn, authorName, liveLangs, langOf, isLive, DEFAULT_LANG } from '../../lib/i18n';
+import { appRelease } from '../../lib/app-release';
+
+const { lang = DEFAULT_LANG } = Astro.props as { lang?: string };
+const T = (k: string, v?: Record<string, string | number>) => t(lang, k, v);
+// Link a page in this language when it exists there, else the English page.
+const L = (p: string) => (alternates(p).some((a) => a.lang.code === lang) ? lpath(lang, p) : p);
+// Mark links whose target is in another language, so screen readers switch voice.
+const otherLang = (code: string) => (code !== lang ? langOf(code).tag : undefined);
+
+const articles = blogPostsIn(isLive(lang) ? lang : DEFAULT_LANG);
+const guide = (slug: string) => {
+  const p = postIn(lang, slug) ?? enPosts.find((x) => x.slug === slug)!;
+  return { href: p.path, title: p.title, lang: 'lang' in p ? (p.lang as string) : DEFAULT_LANG };
+};
+const start = [
+  { href: lpath(lang, '/'), title: T('sitemap.test'), note: T('sitemap.testNote'), lang },
+  { ...guide('complete-guide'), note: T('sitemap.guideNote') },
+  { ...guide('likeable-person-test-results'), note: T('sitemap.resultsNote') },
+  ...(appRelease() ? [{ href: lpath(lang, '/app/'), title: T('app.footerLink'), note: T('sitemap.appNote'), lang }] : []),
+];
+const topics = categories
+  .map((c) => ({ ...c, name: categoryName(lang, c.slug), href: L(c.path), items: articles.filter((p) => p.categories.includes(c.slug)) }))
+  .filter((c) => c.items.length);
+const about = [
+  { href: L('/blog/'), title: T('nav.blog') },
+  { href: L('/about/'), title: T('footer.about') },
+  { href: L(`/author/${site.author.slug}/`), title: authorName(isLive(lang) ? lang : DEFAULT_LANG) },
+  { href: L('/contact/'), title: T('footer.contact') },
+];
+const legal = [
+  { href: L('/privacy-policy/'), title: T('nav.privacy') },
+  { href: L('/terms-conditions/'), title: T('nav.terms') },
+];
+const langs = liveLangs().filter((l) => l.code !== lang);
+const count = start.length + articles.length + topics.length + about.length + legal.length;
+const crumbs = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: T('nav.home'), item: new URL(lpath(lang, '/'), site.origin).href },
+    { '@type': 'ListItem', position: 2, name: T('sitemap.crumb'), item: new URL(lpath(lang, '/sitemap/'), site.origin).href },
+  ],
+});
+---
+<Base path={lpath(lang, '/sitemap/')} enPath="/sitemap/" lang={lang} title={T('meta.sitemapTitle')} description={T('meta.sitemapDescription')} schema={[crumbs]}>
+  <header class="article-hero">
+    <div class="article-hero__inner" data-reveal>
+      <ol class="breadcrumbs" aria-label={T('post.breadcrumb')}><li><a href={lpath(lang, '/')}>{T('nav.home')}</a></li><li aria-current="page">{T('sitemap.crumb')}</li></ol>
+      <h1 set:html={T('sitemap.title')} />
+      <p class="lead">{T('sitemap.lead', { n: count })}</p>
+      <nav class="sm-jump" aria-label={T('sitemap.jump')}>
+        <a href="#start">{T('sitemap.start')}</a>
+        <a href="#topics">{T('sitemap.articles')}</a>
+        <a href="#site">{T('sitemap.site')}</a>
+        {langs.length > 0 && <a href="#languages">{T('sitemap.languages')}</a>}
+      </nav>
+    </div>
+  </header>
+
+  <div class="sm">
+    <section class="sm-sec" aria-labelledby="start">
+      <h2 id="start">{T('sitemap.start')}</h2>
+      <ul class="sm-start">
+        {start.map((s, i) => (
+          <li>
+            <a class:list={['sm-card', { 'sm-card--main': i === 0 }]} href={s.href} lang={otherLang(s.lang)}>
+              <span class="sm-card__title">{s.title}</span>
+              <span class="sm-card__note">{s.note}</span>
+              <span class="sm-card__arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="sm-sec" aria-labelledby="topics">
+      <h2 id="topics">{T('sitemap.articles')}</h2>
+      <div class="sm-topics">
+        {topics.map((c) => (
+          <section class="sm-topic" aria-labelledby={`topic-${c.slug}`}>
+            <h3 id={`topic-${c.slug}`}><a href={c.href}>{c.name}</a> <span class="sm-count">{c.items.length}</span></h3>
+            <ul class="sm-list">
+              {c.items.map((p) => (
+                <li>
+                  <a href={p.path} lang={otherLang(p.lang)}>{p.title}</a>
+                  <time datetime={p.date}>{formatDateIn(lang, p.date)}</time>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </section>
+
+    <div class="sm-pair">
+      <section class="sm-sec" aria-labelledby="site">
+        <h2 id="site">{T('sitemap.site')}</h2>
+        <ul class="sm-links">{about.map((a) => <li><a href={a.href}>{a.title}</a></li>)}</ul>
+      </section>
+      <section class="sm-sec" aria-labelledby="legal">
+        <h2 id="legal">{T('sitemap.legal')}</h2>
+        <ul class="sm-links">{legal.map((a) => <li><a href={a.href}>{a.title}</a></li>)}</ul>
+      </section>
+    </div>
+
+    {langs.length > 0 && (
+      <section class="sm-sec" aria-labelledby="languages">
+        <h2 id="languages">{T('sitemap.languages')}</h2>
+        <p class="sm-sub">{T('sitemap.languagesText')}</p>
+        <ul class="sm-langs">
+          {langs.map((l) => (
+            <li><a href={lpath(l.code, '/sitemap/')} lang={l.tag} hreflang={l.tag} dir={l.dir}>{l.name}</a></li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <p class="sm-machines">
+      {T('sitemap.machines')}
+      <a href="/sitemap.xml">XML sitemap</a> · <a href="/rss.xml">RSS</a> · <a href="/llms.txt">llms.txt</a>
+    </p>
+  </div>
+  <CtaBand lang={lang} />
+</Base>
+
+<style>
+  .sm { max-width: 1080px; margin: 0 auto; padding: 28px var(--gutter) 72px; display: grid; gap: 56px; }
+  .sm-sec h2 { font-size: clamp(1.6rem, 2.4vw, 2.1rem); margin-bottom: 18px; scroll-margin-top: calc(var(--header-h, 72px) + 16px); }
+  .sm ul { list-style: none; margin: 0; padding: 0; }
+  .sm-sub { margin: -8px 0 16px; color: var(--muted); }
+
+  .sm-jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; }
+  .sm-jump a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--heading); font-size: 0.92rem; font-weight: 600; text-decoration: none; transition: border-color 0.2s, background-color 0.2s; }
+  .sm-jump a:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+  .sm-start { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .sm-card { position: relative; display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 20px 52px 20px 20px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow-sm); color: var(--text); text-decoration: none; transition: transform 0.25s var(--ease), border-color 0.25s; }
+  .sm-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .sm-card__title { color: var(--heading); font-weight: 700; font-size: 1.05rem; line-height: 1.35; }
+  .sm-card__note { color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
+  .sm-card__arrow { position: absolute; inset-inline-end: 18px; top: 50%; translate: 0 -50%; font-size: 1.2rem; color: var(--accent); transition: translate 0.25s var(--ease); }
+  .sm-card:hover .sm-card__arrow { translate: 4px -50%; }
+  .sm-card--main { background: var(--grad-on); border-color: transparent; }
+  .sm-card--main .sm-card__title, .sm-card--main .sm-card__note, .sm-card--main .sm-card__arrow { color: #fff; }
+  .sm-card--main .sm-card__note { opacity: 0.92; }
+  :global([dir='rtl']) .sm-card { padding: 20px 20px 20px 52px; }
+  :global([dir='rtl']) .sm-card__arrow { scale: -1 1; }
+  :global([dir='rtl']) .sm-card:hover .sm-card__arrow { translate: -4px -50%; }
+
+  .sm-topics { display: grid; grid-template-columns: 1fr; gap: 18px; }
+  @media (min-width: 760px) { .sm-topics { grid-template-columns: repeat(2, 1fr); } }
+  .sm-topic { padding: 22px 24px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); }
+  .sm-topic h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-family: var(--font-sans); font-size: 1.1rem; font-weight: 700; }
+  .sm-topic h3 a { display: inline-flex; align-items: center; min-height: 32px; color: var(--heading); text-decoration: none; }
+  .sm-topic h3 a:hover { color: var(--accent); text-decoration: underline; }
+  .sm-count { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 0.8rem; font-weight: 700; }
+  .sm-list li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--border); }
+  .sm-list li:first-child { border-top: 0; padding-top: 0; }
+  .sm-list a { display: inline-block; padding: 3px 0; color: var(--heading); font-weight: 500; line-height: 1.45; text-decoration: none; }
+  .sm-list a:hover { color: var(--accent); text-decoration: underline; }
+  .sm-list time { color: var(--muted); font-size: 0.84rem; }
+
+  .sm-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 56px 32px; }
+  .sm-links { display: grid; gap: 4px; }
+  .sm-links a { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; color: var(--heading); font-weight: 500; text-decoration: none; }
+  .sm-links a::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
+  .sm-links a:hover { color: var(--accent); text-decoration: underline; }
+
+  .sm-langs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sm-langs a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--heading); text-decoration: none; font-size: 0.95rem; }
+  .sm-langs a:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+  .sm-machines { margin: 0; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
+  .sm-machines a { display: inline-block; padding: 4px 2px; color: var(--muted); }
+  .sm-machines a:hover { color: var(--accent); }
+
+  @media (max-width: 560px) {
+    .sm { gap: 44px; }
+    .sm-topic { padding: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sm-card, .sm-card__arrow { transition: none; }
+  }
+</style>

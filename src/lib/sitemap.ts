@@ -45,6 +45,7 @@ const pageUrls = (): LangUrl[] =>
     ...['blog', 'privacy-policy', 'terms-conditions'].map((s) => ({ enPath: pages[s].path, loc: abs(pages[s].path), lastmod: iso(s === 'blog' ? newestPost() : pages[s].modified) })),
     { enPath: '/about/', loc: abs('/about/') },
     { enPath: '/contact/', loc: abs('/contact/') },
+    { enPath: '/sitemap/', loc: abs('/sitemap/') },
   ]);
 
 const categoryUrls = (): LangUrl[] =>

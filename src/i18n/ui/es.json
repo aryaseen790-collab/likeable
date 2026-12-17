@@ -274,5 +274,25 @@
   "hero.wayOnline": "Hazlo en línea",
   "hero.wayOnlineText": "Aquí mismo, en tu navegador. Sin registro.",
   "hero.wayApp": "Descarga la app para Android",
-  "hero.wayAppText": "Gratis · {size} MB · resultados guardados en tu teléfono"
+  "hero.wayAppText": "Gratis · {size} MB · resultados guardados en tu teléfono",
+
+  "meta.sitemapTitle": "Mapa del sitio: todas las páginas del Test de Persona Agradable",
+  "meta.sitemapDescription": "Encuentra todas las páginas del Test de Persona Agradable en un solo lugar: el test gratuito, las guías, los artículos por tema, la app para Android y la información del sitio.",
+  "sitemap.crumb": "Mapa del sitio",
+  "sitemap.title": "Todas las páginas, <em>en un solo lugar</em>",
+  "sitemap.lead": "Las {n} páginas del sitio, agrupadas según lo que quieras hacer. ¿Eres nuevo? Empieza con el test gratuito.",
+  "sitemap.jump": "Ir a una sección",
+  "sitemap.start": "Empieza aquí",
+  "sitemap.test": "Haz el Test de Persona Agradable gratis",
+  "sitemap.testNote": "25 preguntas · unos 5 minutos · sin registro",
+  "sitemap.guideNote": "Todo sobre el test y lo que mide",
+  "sitemap.resultsNote": "Qué significan tu puntuación y cada dimensión",
+  "sitemap.appNote": "Haz el test en Android y sigue tus resultados",
+  "sitemap.articles": "Artículos por tema",
+  "sitemap.site": "Sobre el sitio",
+  "sitemap.legal": "Legal",
+  "sitemap.languages": "Otros idiomas",
+  "sitemap.languagesText": "Este mapa del sitio también está disponible en estos idiomas.",
+  "sitemap.machines": "Para buscadores y herramientas de IA:",
+  "footer.sitemap": "Mapa del sitio"
 }
