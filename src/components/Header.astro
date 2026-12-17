@@ -15,6 +15,8 @@ const nav = site.nav.filter((item) => !LEGAL.includes(item.href)).map((item) => 
 });
 // The Android app page, after the blog.
 nav.splice(nav.findIndex((n) => n.enHref === '/blog/') + 1, 0, { label: T('app.footerLink'), href: lpath(lang, '/app/'), enHref: '/app/' });
+// The visitor sitemap, last.
+nav.push({ label: T('footer.sitemap'), href: lpath(lang, '/sitemap/'), enHref: '/sitemap/' });
 const isActive = (enHref: string) => enPath === enHref || (enHref === '/blog/' && enPath.startsWith('/blog/'));
 const current = langOf(lang);
 const home = lpath(lang, '/');
@@ -32,7 +34,7 @@ const switcher = liveLangs().map((l) => alternates.find((a) => a.lang.code === l
     <nav class="site-nav" aria-label="Primary">
       <ul id="primary-menu">
         {nav.map((item) => (
-          <li><a href={item.href} aria-current={isActive(item.enHref) ? 'page' : undefined}>{item.label}</a></li>
+          <li data-nav-optional={item.enHref === '/sitemap/' ? '' : undefined}><a href={item.href} aria-current={isActive(item.enHref) ? 'page' : undefined}>{item.label}</a></li>
         ))}
       </ul>
     </nav>
@@ -102,8 +104,12 @@ const switcher = liveLangs().map((l) => alternates.find((a) => a.lang.code === l
   // Use the hamburger menu whenever the full menu doesn't fit on one line.
   const inner = header.querySelector<HTMLElement>('.site-header__inner')!;
   const fit = () => {
-    header.classList.remove('is-compact');
-    if (inner.scrollWidth > inner.clientWidth + 1) header.classList.add('is-compact');
+    // Drop the optional links (Sitemap) first; collapse to the hamburger only
+    // if the menu still doesn't fit. The mobile menu always lists everything.
+    header.classList.remove('is-compact', 'is-trimmed');
+    const over = () => inner.scrollWidth > inner.clientWidth + 1;
+    if (over()) header.classList.add('is-trimmed');
+    if (over()) header.classList.add('is-compact');
     else if (toggle.getAttribute('aria-expanded') === 'true') setOpen(false);
   };
   let fitFrame = 0;

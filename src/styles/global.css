@@ -182,6 +182,7 @@ button { font: inherit; color: inherit; }
 @media (max-width: 1080px) { .lang-switch { margin-inline-start: auto; } .lang-switch + .theme-toggle { margin-left: 0; } }
 /* Wider screens whose menu still doesn't fit on one line (long words, e.g. Tamil): the
    header script adds .is-compact and the hamburger menu is used instead. */
+.site-header.is-trimmed .site-nav [data-nav-optional] { display: none; }
 .site-header.is-compact .site-nav, .site-header.is-compact .site-header__cta { display: none; }
 .site-header.is-compact .menu-toggle { display: block; }
 .site-header.is-compact .lang-switch { margin-inline-start: auto; }
