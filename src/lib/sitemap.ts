@@ -2,7 +2,7 @@ import { posts, pages, categories, site } from './data';
 import { alternates, DEFAULT_LANG } from './i18n';
 import { LANGS } from '../i18n/languages';
 
-type Url = { loc: string; lastmod?: string; images?: string[]; alts?: { tag: string; href: string }[] };
+type Url = { loc: string; lastmod?: string; images?: string[] };
 const abs = (p: string) => new URL(p, site.origin).href;
 const iso = (d: string) => new Date(d.endsWith('Z') ? d : `${d}Z`).toISOString().replace('.000Z', '+00:00');
 
@@ -13,25 +13,24 @@ export function urlset(urls: Url[]) {
   const items = urls
     .map(
       (u) =>
-        `\t<url>\n\t\t<loc>${u.loc}</loc>${u.lastmod ? `\n\t\t<lastmod>${u.lastmod}</lastmod>` : ''}${(u.alts ?? [])
-          .map((a) => `\n\t\t<xhtml:link rel="alternate" hreflang="${a.tag}" href="${a.href}"/>`)
-          .join('')}${(u.images ?? [])
+        `\t<url>\n\t\t<loc>${u.loc}</loc>${u.lastmod ? `\n\t\t<lastmod>${u.lastmod}</lastmod>` : ''}${(u.images ?? [])
           .map((i) => `\n\t\t<image:image>\n\t\t\t<image:loc>${i}</image:loc>\n\t\t</image:image>`)
           .join('')}\n\t</url>`,
     )
     .join('\n');
-  return xml(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${items}\n</urlset>`);
+  return xml(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${items}\n</urlset>`);
 }
 
-// Every English URL plus its translations, each tagged with its language and
-// listing all language versions (hreflang) so search engines can pair them.
+// Every English URL plus its translations, each tagged with its language.
+// Language pairing (hreflang + x-default) lives in each page's <head> only, not
+// here: Google treats the two methods as equivalent, and xhtml:link elements
+// make Chrome render the sitemap as one unreadable run of text.
 type LangUrl = Url & { lang: string };
 const withTranslations = (urls: (Url & { enPath: string })[]): LangUrl[] =>
   urls.flatMap(({ enPath, ...u }) => {
     const alts = alternates(enPath);
     if (alts.length < 2) return [{ ...u, lang: DEFAULT_LANG }];
-    const links = [...alts.map((a) => ({ tag: a.lang.tag, href: abs(a.href) })), { tag: 'x-default', href: abs(enPath) }];
-    return alts.map((a) => ({ ...u, lang: a.lang.code, loc: abs(a.href), alts: links, images: a.lang.code === DEFAULT_LANG ? u.images : undefined }));
+    return alts.map((a) => ({ ...u, lang: a.lang.code, loc: abs(a.href), images: a.lang.code === DEFAULT_LANG ? u.images : undefined }));
   });
 
 const imagesIn = (html: string) => [...new Set([...html.matchAll(/<img[^>]+src="(\/wp-content\/uploads\/[^"]+)"/g)].map((m) => abs(m[1])))];
