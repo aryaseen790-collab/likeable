@@ -10,7 +10,7 @@ const LEGACY = [
   '/am-i-likable-signs/', '/how-to-make-a-great-first-impression/', '/likeability-in-friendships/', '/how-to-be-more-likable/',
   '/the-science-of-likeability-what-psychology-actually-says/', '/likeable-person-test-results/', '/complete-guide/',
   '/category/discover/', '/category/science/', '/category/how-to-improvement/', '/category/relationships/',
-  '/sitemap.xml', '/post-sitemap.xml', '/page-sitemap.xml', '/category-sitemap.xml', '/robots.txt',
+  '/sitemap.xml', '/post-sitemap.xml', '/page-sitemap.xml', '/category-sitemap.xml', '/sitemap.rss', '/robots.txt',
 ];
 
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
