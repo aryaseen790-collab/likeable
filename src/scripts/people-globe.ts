@@ -6,7 +6,8 @@
 //  - click or tap to send a ripple across it, like a first impression spreading.
 // On load the dots fly in from scattered positions and gather into the globe.
 // Plain 2D canvas (no WebGL): crisp, light, and it pauses when off screen.
-import { DIMENSION_COLORS } from './orbit';
+// Same palette as the quiz's orbit (scripts/orbit.ts), copied so this file doesn't pull in three.js.
+const DIMENSION_COLORS = ['#22b8e6', '#4f73ff', '#f5b301', '#ec4899', '#8b5cf6', '#10b981', '#3b82f6', '#f76a0c', '#d946ef'];
 
 type Dot = { x: number; y: number; z: number; c: number; sx: number; sy: number; sz: number; delay: number; ox: number; oy: number; glow: number };
 type Ripple = { x: number; y: number; t: number };
