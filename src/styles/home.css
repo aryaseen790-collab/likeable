@@ -7,9 +7,7 @@
 .hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: '. demo' 'intro demo' 'ways demo' 'more demo' '. demo'; grid-template-rows: 1fr auto auto auto 1fr; column-gap: clamp(28px, 4.5vw, 60px); row-gap: 0; }
 .hero__intro { grid-area: intro; }
 .hero__more { grid-area: more; margin-top: 22px; }
-.hero__demo { grid-area: demo; min-width: 0; align-self: center; }
-/* Desktop: the demo starts level with the headline, so the device and its steps fit on screen. */
-@media (min-width: 901px) { .hero__demo { align-self: start; } }
+.hero__art { grid-area: demo; position: relative; width: min(100%, 560px); aspect-ratio: 1; justify-self: center; align-self: center; }
 /* Short desktop windows (laptops at 720–780px high): a slightly smaller headline keeps
    both ways to take the test above the fold, even for long headlines (e.g. Tamil). */
 @media (min-width: 901px) and (max-height: 800px) { .hero .hero__title { font-size: clamp(2rem, 3.6vw, 3.1rem); margin-bottom: 14px; } .hero .hero__intro .chip { margin-bottom: 12px; } }
@@ -33,11 +31,11 @@
 .hero .quiz__perks { margin-top: 18px; }
 /* Once the test runs (or shows results) it takes the full width and the intro steps aside. */
 .hero:not([data-quiz-state='start']) .hero__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'test'; }
-.hero:not([data-quiz-state='start']) :is(.hero__intro, .hero__more, .hero__demo, .hero__ways) { display: none; }
+.hero:not([data-quiz-state='start']) :is(.hero__intro, .hero__more, .hero__art, .hero__ways) { display: none; }
 @media (max-width: 900px) {
   .hero__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'intro' 'ways' 'demo' 'more'; grid-template-rows: none; }
   .hero__sub { font-size: 1.02rem; margin-bottom: 20px; }
-  .hero__demo { margin-top: 28px; }
+  .hero__art { width: min(100%, 340px); margin-top: 12px; }
   .hero__intro .chip { margin-bottom: 12px; }
   .hero__title { font-size: clamp(1.75rem, 7vw, 2.4rem); margin-bottom: 16px; }
   .hero__more { margin-top: 28px; }
@@ -340,3 +338,55 @@
 .faq__image img { width: 100%; }
 .faq .faq-list { margin: 0; }
 @media (max-width: 900px) { .faq__grid { grid-template-columns: minmax(0, 1fr); } .faq__intro { position: static; } }
+
+/* ---------- The floating heart (see scripts/floating-orb.ts) ---------- */
+.orb { position: fixed; top: 0; left: 0; z-index: 40; width: 520px; height: 520px; transform-origin: 0 0; pointer-events: none; opacity: 0; transition: opacity 0.6s var(--ease); will-change: transform; contain: layout paint; }
+.orb.is-ready { opacity: 1; }
+.orb.is-hidden { opacity: 0; }
+.orb canvas { position: relative; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.8s var(--ease); }
+.orb.is-live canvas { opacity: 1; }
+/* Stand-in until the 3D scene loads (and if WebGL isn't available). */
+.orb__glow { position: absolute; inset: 18%; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #c4b5fd 0, #7c4dff 38%, #c026d3 70%, transparent 72%); filter: blur(28px); opacity: 0.55; transition: opacity 0.8s var(--ease); }
+.orb.is-live .orb__glow { opacity: 0; }
+/* Docked in the corner: a disc with a reading-progress ring behind the heart. */
+.orb.is-corner.is-docked::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--violet) calc(var(--p, 0) * 360deg), color-mix(in srgb, var(--border-strong) 60%, transparent) 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 22px), #000 calc(100% - 21px)); mask: radial-gradient(farthest-side, transparent calc(100% - 22px), #000 calc(100% - 21px)); }
+.orb.is-corner.is-docked::after { content: ''; position: absolute; inset: 22px; z-index: -1; border-radius: 50%; background: color-mix(in srgb, var(--surface) 82%, transparent); box-shadow: var(--shadow); backdrop-filter: blur(10px); }
+/* The rail: a hairline down the right-hand margin that fills as you read. */
+.orb-rail { position: fixed; z-index: 39; top: calc(var(--header-h) + 20px); bottom: 20px; left: calc(var(--x, -10px) - 1px); width: 2px; border-radius: 2px; background: color-mix(in srgb, var(--border-strong) 70%, transparent); pointer-events: none; opacity: 0; transition: opacity 0.5s var(--ease); }
+.orb-rail.is-on { opacity: 1; }
+.orb-rail__fill { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, var(--accent), var(--violet), #c026d3); transform: scaleY(var(--p, 0)); transform-origin: top; }
+@media print { .orb, .orb-rail { display: none; } }
+
+/* ---------- Scroll-driven animations ----------
+   Progressive enhancement: browsers with scroll timelines get motion tied to the
+   scroll position; others keep the simple fade-in reveals. Off for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @keyframes lpt-rise { from { opacity: 0; transform: translateY(48px) scale(0.97); } to { opacity: 1; transform: none; } }
+    @keyframes lpt-draw-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes lpt-draw-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+    @keyframes lpt-zoom { from { transform: scale(1.18); } to { transform: scale(1); } }
+    @keyframes lpt-pop { from { opacity: 0; transform: scale(0.4) rotate(-12deg); } to { opacity: 1; transform: none; } }
+    @keyframes lpt-slide { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
+    @keyframes lpt-hero-out { to { opacity: 0.15; transform: translateY(-60px); } }
+
+    /* Section headings rise into place as they enter. */
+    .home .section-head, .home .topic__head, .research__intro { animation: lpt-rise linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+    /* The hero copy drifts up and fades as you scroll away from it. */
+    .hero[data-quiz-state='start'] .hero__intro { animation: lpt-hero-out linear both; animation-timeline: scroll(root); animation-range: 0 70vh; }
+    /* How it works: the connecting line draws itself, the numbers pop in. */
+    .how__steps::before { transform-origin: left; animation: lpt-draw-x linear both; animation-timeline: view(); animation-range: entry 20% cover 45%; }
+    [dir='rtl'] .how__steps::before { transform-origin: right; }
+    .how-step__n { animation: lpt-pop linear both; animation-timeline: view(); animation-range: entry 10% cover 30%; }
+    /* Dimensions: icons pop in one by one across the grid. */
+    .dim__icon { animation: lpt-pop linear both; animation-timeline: view(); animation-range: entry 0% cover 25%; }
+    /* Research: each study slides in from the side. */
+    .study { animation: lpt-slide linear both; animation-timeline: view(); animation-range: entry 0% cover 25%; }
+    [dir='rtl'] .study { animation-name: lpt-rise; }
+    /* Learn: images settle from a slight zoom as they scroll through. */
+    .bento .tile--image img { animation: lpt-zoom linear both; animation-timeline: view(); animation-range: cover 0% cover 60%; }
+    @media (max-width: 860px) {
+      .how__steps::before { transform-origin: top; animation-name: lpt-draw-y; }
+    }
+  }
+}

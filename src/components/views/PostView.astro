@@ -29,7 +29,7 @@ const pageSchema = isEn
         '@context': 'https://schema.org',
         '@graph': [
           post
-            ? { '@type': 'Article', headline: item.title.replace(/<[^>]+>/g, ''), description, inLanguage: langOf(lang).tag, datePublished: item.date, dateModified: item.modified, author: { '@type': 'Organization', name: authorName(lang) }, publisher: { '@type': 'Organization', name: site.name, logo: { '@type': 'ImageObject', url: `${site.origin}${site.logo.src}` } }, image: post.featured ? `${site.origin}${post.featured.src}` : undefined, mainEntityOfPage: `${site.origin}${item.path}` }
+            ? { '@type': 'Article', headline: item.title.replace(/<[^>]+>/g, ''), description, inLanguage: langOf(lang).tag, datePublished: item.date, dateModified: item.modified, author: { '@type': 'Person', name: authorName(lang), jobTitle: 'Pharmacy student', url: `${site.origin}${authorHref}` }, publisher: { '@type': 'Organization', name: site.name, logo: { '@type': 'ImageObject', url: `${site.origin}${site.logo.src}` } }, image: post.featured ? `${site.origin}${post.featured.src}` : undefined, mainEntityOfPage: `${site.origin}${item.path}` }
             : { '@type': 'WebPage', name: item.title, inLanguage: langOf(lang).tag, url: `${site.origin}${item.path}` },
           { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: T('nav.home'), item: `${site.origin}${lpath(lang, '/')}` }, { '@type': 'ListItem', position: 2, name: item.title.replace(/<[^>]+>/g, ''), item: `${site.origin}${item.path}` }] },
         ],
@@ -81,7 +81,7 @@ const pageSchema = isEn
           <div class="prose" set:html={item.html} />
           {post && (
             <aside class="author-box glass">
-              <div class="author-box__avatar" aria-hidden="true">L</div>
+              <div class="author-box__avatar" aria-hidden="true">{authorName(lang).trim().split(/\s+/).map((w) => [...w][0]).slice(0, 2).join('')}</div>
               <div>
                 <a href={authorHref}>{authorName(lang)}</a>
                 <p>{T('post.authorBio')}</p>

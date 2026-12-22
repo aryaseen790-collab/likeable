@@ -5,7 +5,6 @@ import Base from '../../layouts/Base.astro';
 import CtaBand from '../CtaBand.astro';
 import { categories, posts as enPosts, site } from '../../lib/data';
 import { t, lpath, alternates, blogPostsIn, postIn, categoryName, formatDateIn, authorName, liveLangs, langOf, isLive, DEFAULT_LANG } from '../../lib/i18n';
-import { appRelease } from '../../lib/app-release';
 
 const { lang = DEFAULT_LANG } = Astro.props as { lang?: string };
 const T = (k: string, v?: Record<string, string | number>) => t(lang, k, v);
@@ -23,7 +22,6 @@ const start = [
   { href: lpath(lang, '/'), title: T('sitemap.test'), note: T('sitemap.testNote'), lang },
   { ...guide('complete-guide'), note: T('sitemap.guideNote') },
   { ...guide('likeable-person-test-results'), note: T('sitemap.resultsNote') },
-  ...(appRelease() ? [{ href: lpath(lang, '/app/'), title: T('app.footerLink'), note: T('sitemap.appNote'), lang }] : []),
 ];
 const topics = categories
   .map((c) => ({ ...c, name: categoryName(lang, c.slug), href: L(c.path), items: articles.filter((p) => p.categories.includes(c.slug)) }))

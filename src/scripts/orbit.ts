@@ -19,7 +19,7 @@ export type Orbit = {
 
 const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif';
 const textures = new Map<string, THREE.Texture>();
-function emojiTexture(ch: string) {
+export function emojiTexture(ch: string) {
   let t = textures.get(ch);
   if (t) return t;
   const c = document.createElement('canvas');
@@ -35,7 +35,7 @@ function emojiTexture(ch: string) {
   textures.set(ch, t);
   return t;
 }
-function glowTexture() {
+export function glowTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const g = c.getContext('2d')!;

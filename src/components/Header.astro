@@ -13,8 +13,6 @@ const nav = site.nav.filter((item) => !LEGAL.includes(item.href)).map((item) => 
   const translated = lang === 'en' || altsOf(item.href).some((a) => a.lang.code === lang);
   return { label: T(navKey[item.href] ?? item.label), href: translated ? lpath(lang, item.href) : item.href, enHref: item.href };
 });
-// The Android app page, after the blog.
-nav.splice(nav.findIndex((n) => n.enHref === '/blog/') + 1, 0, { label: T('app.footerLink'), href: lpath(lang, '/app/'), enHref: '/app/' });
 // The visitor sitemap, last.
 nav.push({ label: T('footer.sitemap'), href: lpath(lang, '/sitemap/'), enHref: '/sitemap/' });
 const isActive = (enHref: string) => enPath === enHref || (enHref === '/blog/' && enPath.startsWith('/blog/'));

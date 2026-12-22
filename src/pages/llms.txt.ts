@@ -2,7 +2,6 @@
 // and answer engines. Built from the same content as the pages, so it never drifts.
 import { posts, seo, site, categoryBySlug } from '../lib/data';
 import { liveLangs, postIn, DEFAULT_LANG } from '../lib/i18n';
-import { appRelease, androidVersion, megabytes } from '../lib/app-release';
 
 const abs = (path: string) => new URL(path, site.origin).href;
 const describe = (path: string, fallback = '') => {
@@ -17,7 +16,6 @@ export function GET() {
   const guides = posts.filter((p) => p.layout === 'custom');
   const articles = posts.filter((p) => p.layout !== 'custom');
   const langs = liveLangs().filter((l) => l.code !== DEFAULT_LANG);
-  const rel = appRelease();
 
   const lines = [
     `# ${site.name}`,
@@ -33,15 +31,6 @@ export function GET() {
     '## Take the test',
     '',
     link('/', 'Likeable Person Test (online)', describe('/', 'The free 25-question test, in the browser.')),
-    ...(rel
-      ? [
-          link(
-            '/app/',
-            'Android app',
-            `The same test as a free Android app (version ${rel.version}, ${megabytes(rel.size)} MB, Android ${androidVersion(rel.minSdk)} or newer): results saved on the phone, works offline, no ads.`,
-          ),
-        ]
-      : []),
     '',
     '## Guides',
     '',

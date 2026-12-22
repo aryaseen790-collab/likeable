@@ -2,7 +2,6 @@
 import Base from '../../layouts/Base.astro';
 import '../../styles/home.css';
 import PostCard from '../PostCard.astro';
-import HeroDemo from '../HeroDemo.astro';
 import HeroWays from '../HeroWays.astro';
 import { home, site, dimensions, paginate } from '../../lib/data';
 import { sectionToTopics, parseFaq, parseCta, type Tile } from '../../lib/topics';
@@ -89,9 +88,7 @@ const schema =
         <h1 class="display hero__title" set:html={T('hero.title')} />
         <p class="lead hero__sub">{T('hero.subtitle')}</p>
       </div>
-      <div class="hero__demo">
-        <HeroDemo lang={lang} />
-      </div>
+      <div class="hero__art" data-orb-slot aria-hidden="true"></div>
       <div class="hero__more">
         <a href={`${L('/')}#what-makes`} class="hero__learn">{T('hero.learnMore')} <span aria-hidden="true">→</span></a>
       </div>
@@ -337,9 +334,15 @@ const schema =
     </div>
   </section>
 
+  <!-- The floating heart: sits in the hero, then rides down the page beside the content. -->
+  <div class="orb" data-orb aria-hidden="true"><span class="orb__glow"></span><canvas width="520" height="520"></canvas></div>
+  <div class="orb-rail" data-orb-rail aria-hidden="true"><span class="orb-rail__fill"></span></div>
+
   <script>
     import { initHome } from '../../scripts/home';
+    import { initFloatingOrb } from '../../scripts/floating-orb';
     initHome();
+    initFloatingOrb();
 
     // Phones: each topic shows its intro and first card, and "Learn more" reveals
     // the rest (everything stays in the page for search engines and without JS).
