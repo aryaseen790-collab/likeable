@@ -7,7 +7,9 @@
 .hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: '. demo' 'intro demo' 'ways demo' 'more demo' '. demo'; grid-template-rows: 1fr auto auto auto 1fr; column-gap: clamp(28px, 4.5vw, 60px); row-gap: 0; }
 .hero__intro { grid-area: intro; }
 .hero__more { grid-area: more; margin-top: 22px; }
-.hero__art { grid-area: demo; position: relative; width: min(100%, 560px); aspect-ratio: 1; justify-self: center; align-self: center; }
+.hero__art { grid-area: demo; position: relative; width: min(118%, 640px); aspect-ratio: 1; justify-self: center; align-self: center; will-change: transform; }
+.globe { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; -webkit-tap-highlight-color: transparent; }
+.globe:active { cursor: grabbing; }
 /* Short desktop windows (laptops at 720–780px high): a slightly smaller headline keeps
    both ways to take the test above the fold, even for long headlines (e.g. Tamil). */
 @media (min-width: 901px) and (max-height: 800px) { .hero .hero__title { font-size: clamp(2rem, 3.6vw, 3.1rem); margin-bottom: 14px; } .hero .hero__intro .chip { margin-bottom: 12px; } }
@@ -35,7 +37,7 @@
 @media (max-width: 900px) {
   .hero__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'intro' 'ways' 'demo' 'more'; grid-template-rows: none; }
   .hero__sub { font-size: 1.02rem; margin-bottom: 20px; }
-  .hero__art { width: min(100%, 340px); margin-top: 12px; }
+  .hero__art { width: min(100%, 380px); margin-top: 4px; }
   .hero__intro .chip { margin-bottom: 12px; }
   .hero__title { font-size: clamp(1.75rem, 7vw, 2.4rem); margin-bottom: 16px; }
   .hero__more { margin-top: 28px; }
@@ -339,23 +341,35 @@
 .faq .faq-list { margin: 0; }
 @media (max-width: 900px) { .faq__grid { grid-template-columns: minmax(0, 1fr); } .faq__intro { position: static; } }
 
-/* ---------- The floating heart (see scripts/floating-orb.ts) ---------- */
-.orb { position: fixed; top: 0; left: 0; z-index: 40; width: 520px; height: 520px; transform-origin: 0 0; pointer-events: none; opacity: 0; transition: opacity 0.6s var(--ease); will-change: transform; contain: layout paint; }
-.orb.is-ready { opacity: 1; }
-.orb.is-hidden { opacity: 0; }
-.orb canvas { position: relative; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.8s var(--ease); }
-.orb.is-live canvas { opacity: 1; }
-/* Stand-in until the 3D scene loads (and if WebGL isn't available). */
-.orb__glow { position: absolute; inset: 18%; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #c4b5fd 0, #7c4dff 38%, #c026d3 70%, transparent 72%); filter: blur(28px); opacity: 0.55; transition: opacity 0.8s var(--ease); }
-.orb.is-live .orb__glow { opacity: 0; }
-/* Docked in the corner: a disc with a reading-progress ring behind the heart. */
-.orb.is-corner.is-docked::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--violet) calc(var(--p, 0) * 360deg), color-mix(in srgb, var(--border-strong) 60%, transparent) 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 22px), #000 calc(100% - 21px)); mask: radial-gradient(farthest-side, transparent calc(100% - 22px), #000 calc(100% - 21px)); }
-.orb.is-corner.is-docked::after { content: ''; position: absolute; inset: 22px; z-index: -1; border-radius: 50%; background: color-mix(in srgb, var(--surface) 82%, transparent); box-shadow: var(--shadow); backdrop-filter: blur(10px); }
-/* The rail: a hairline down the right-hand margin that fills as you read. */
-.orb-rail { position: fixed; z-index: 39; top: calc(var(--header-h) + 20px); bottom: 20px; left: calc(var(--x, -10px) - 1px); width: 2px; border-radius: 2px; background: color-mix(in srgb, var(--border-strong) 70%, transparent); pointer-events: none; opacity: 0; transition: opacity 0.5s var(--ease); }
-.orb-rail.is-on { opacity: 1; }
-.orb-rail__fill { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, var(--accent), var(--violet), #c026d3); transform: scaleY(var(--p, 0)); transform-origin: top; }
-@media print { .orb, .orb-rail { display: none; } }
+
+/* ---------- Hero refinements ---------- */
+/* Quieter headline: the question sits on its own line in the same face, softer, not a gradient accent. */
+.hero .hero__title em { display: block; font-style: normal; background: none; -webkit-text-fill-color: currentColor; color: color-mix(in srgb, var(--heading) 52%, transparent); }
+.hero .hero__intro .chip { text-transform: none; letter-spacing: 0; font-weight: 600; }
+/* Entrance: hidden until scripts/hero-motion.ts animates it in; revealed regardless after 2.5s. */
+@keyframes hero-failsafe { to { opacity: 1; } }
+.hero-anim .hero :is(.hero__intro > *, .hero__ways, .hero__more) { opacity: 0; animation: hero-failsafe 0s 2.5s forwards; }
+
+/* ---------- Section rail (scripts/hero-motion.ts) ---------- */
+.srail { position: fixed; z-index: 30; top: 50%; right: max(16px, calc((100vw - var(--maxw)) / 4 - 6px)); transform: translateY(-50%); opacity: 0; pointer-events: none; transition: opacity 0.4s var(--ease); }
+.srail.is-on { opacity: 1; pointer-events: auto; }
+.srail[hidden] { display: none; }
+.srail ol { position: relative; display: grid; gap: 22px; margin: 0; padding: 0; list-style: none; }
+.srail__line { position: absolute; top: 6px; bottom: 6px; right: 5px; width: 2px; border-radius: 2px; background: var(--border-strong); }
+.srail__fill { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, var(--accent), var(--violet)); transform: scaleY(0); transform-origin: top; }
+.srail a { position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-height: 24px; color: var(--muted); text-decoration: none; font-size: 0.8rem; font-weight: 600; }
+.srail__dot { order: 2; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--border-strong); transition: transform 0.3s var(--ease), background-color 0.3s, border-color 0.3s; }
+.srail__label { position: absolute; right: 24px; white-space: nowrap; padding: 5px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm); opacity: 0; transform: translateX(6px); transition: opacity 0.2s, transform 0.2s var(--ease); pointer-events: none; }
+.srail a:hover .srail__label, .srail a:focus-visible .srail__label { opacity: 1; transform: none; }
+.srail a.is-current .srail__label { color: var(--heading); }
+.srail a.is-current .srail__dot { background: var(--violet); border-color: var(--violet); transform: scale(1.25); }
+.srail a:hover .srail__dot { border-color: var(--violet); }
+[dir='rtl'] .srail { right: auto; left: max(16px, calc((100vw - var(--maxw)) / 4 - 6px)); }
+[dir='rtl'] .srail__line { right: auto; left: 5px; }
+[dir='rtl'] .srail a { justify-content: flex-start; }
+[dir='rtl'] .srail__dot { order: 0; }
+[dir='rtl'] .srail__label { right: auto; left: 24px; }
+@media print { .srail { display: none; } }
 
 /* ---------- Scroll-driven animations ----------
    Progressive enhancement: browsers with scroll timelines get motion tied to the
@@ -368,12 +382,7 @@
     @keyframes lpt-zoom { from { transform: scale(1.18); } to { transform: scale(1); } }
     @keyframes lpt-pop { from { opacity: 0; transform: scale(0.4) rotate(-12deg); } to { opacity: 1; transform: none; } }
     @keyframes lpt-slide { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
-    @keyframes lpt-hero-out { to { opacity: 0.15; transform: translateY(-60px); } }
 
-    /* Section headings rise into place as they enter. */
-    .home .section-head, .home .topic__head, .research__intro { animation: lpt-rise linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
-    /* The hero copy drifts up and fades as you scroll away from it. */
-    .hero[data-quiz-state='start'] .hero__intro { animation: lpt-hero-out linear both; animation-timeline: scroll(root); animation-range: 0 70vh; }
     /* How it works: the connecting line draws itself, the numbers pop in. */
     .how__steps::before { transform-origin: left; animation: lpt-draw-x linear both; animation-timeline: view(); animation-range: entry 20% cover 45%; }
     [dir='rtl'] .how__steps::before { transform-origin: right; }

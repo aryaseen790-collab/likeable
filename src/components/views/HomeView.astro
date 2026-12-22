@@ -81,6 +81,8 @@ const schema =
 ---
 <Base path={L('/')} enPath="/" lang={lang} title={T('meta.homeTitle')} description={T('meta.homeDescription')} schema={schema} bodyClass="home">
   <!-- HERO + TEST: the quiz sits in the first screen so visitors can start straight away -->
+  {/* Hide the hero copy for its entrance animation, before it paints (skipped for reduced motion; CSS reveals it anyway after 2.5s). */}
+  <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('hero-anim');</script>
   <section class="hero" data-quiz-state="start">
     <div class="container hero__grid">
       <div class="hero__intro">
@@ -88,7 +90,7 @@ const schema =
         <h1 class="display hero__title" set:html={T('hero.title')} />
         <p class="lead hero__sub">{T('hero.subtitle')}</p>
       </div>
-      <div class="hero__art" data-orb-slot aria-hidden="true"></div>
+      <div class="hero__art" aria-hidden="true"><canvas class="globe" data-globe></canvas></div>
       <div class="hero__more">
         <a href={`${L('/')}#what-makes`} class="hero__learn">{T('hero.learnMore')} <span aria-hidden="true">→</span></a>
       </div>
@@ -193,7 +195,7 @@ const schema =
   </section>
 
   <!-- NINE DIMENSIONS -->
-  <section class="section dims">
+  <section class="section dims" id="dimensions">
     <div class="container">
       <div class="section-head" data-reveal>
         <span class="eyebrow">{T('dims.eyebrow')}</span>
@@ -220,7 +222,7 @@ const schema =
 
   <!-- RESEARCH: the studies behind the questions (English only until translated) -->
   {lang === DEFAULT_LANG && (
-    <section class="section research" aria-labelledby="research-title">
+    <section class="section research" id="research" aria-labelledby="research-title">
       <div class="container research__grid">
         <div class="research__intro" data-reveal>
           <span class="eyebrow">The research</span>
@@ -244,7 +246,7 @@ const schema =
   )}
 
   <!-- KNOWLEDGE TOPICS (original home content, bento layout) -->
-  <section class="section learn" aria-label={T('learn.aria')}>
+  <section class="section learn" id="learn" aria-label={T('learn.aria')}>
     <div class="container">
       <div class="section-head section-head--center" data-reveal>
         <span class="eyebrow">{T('learn.eyebrow')}</span>
@@ -289,7 +291,7 @@ const schema =
   </section>
 
   <!-- BLOG -->
-  <section class="section home-blog">
+  <section class="section home-blog" id="blog">
     <div class="container">
       <div class="home-blog__head" data-reveal>
         <div>
@@ -334,15 +336,14 @@ const schema =
     </div>
   </section>
 
-  <!-- The floating heart: sits in the hero, then rides down the page beside the content. -->
-  <div class="orb" data-orb aria-hidden="true"><span class="orb__glow"></span><canvas width="520" height="520"></canvas></div>
-  <div class="orb-rail" data-orb-rail aria-hidden="true"><span class="orb-rail__fill"></span></div>
+  <!-- Section rail: follows you down the page (wide screens), built from the section headings. -->
+  <nav class="srail" aria-label={T('post.toc')} data-srail hidden><span class="srail__line"><span class="srail__fill"></span></span><ol></ol></nav>
 
   <script>
     import { initHome } from '../../scripts/home';
-    import { initFloatingOrb } from '../../scripts/floating-orb';
+    import { initHeroMotion } from '../../scripts/hero-motion';
     initHome();
-    initFloatingOrb();
+    initHeroMotion();
 
     // Phones: each topic shows its intro and first card, and "Learn more" reveals
     // the rest (everything stays in the page for search engines and without JS).
