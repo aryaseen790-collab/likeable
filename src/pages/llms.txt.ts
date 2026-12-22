@@ -36,8 +36,7 @@ export function GET() {
     ...(rel
       ? [
           link(
-            // The homepage section, not /app/ (kept out of search on purpose).
-            '/#get-app',
+            '/app/',
             'Android app',
             `The same test as a free Android app (version ${rel.version}, ${megabytes(rel.size)} MB, Android ${androidVersion(rel.minSdk)} or newer): results saved on the phone, works offline, no ads.`,
           ),

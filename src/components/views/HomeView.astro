@@ -2,11 +2,11 @@
 import Base from '../../layouts/Base.astro';
 import '../../styles/home.css';
 import PostCard from '../PostCard.astro';
-import AppDownload from '../AppDownload.astro';
 import HeroDemo from '../HeroDemo.astro';
 import HeroWays from '../HeroWays.astro';
 import { home, site, dimensions, paginate } from '../../lib/data';
-import { sectionToTopics, parseFaq, parseCta } from '../../lib/topics';
+import { sectionToTopics, parseFaq, parseCta, type Tile } from '../../lib/topics';
+import { studies } from '../../lib/research';
 import { t, lpath, homeIn, postIn, blogPostsIn, langOf, DEFAULT_LANG } from '../../lib/i18n';
 
 interface Props { lang: string }
@@ -27,10 +27,37 @@ const colors = ['#22b8e6', '#4f73ff', '#f5b301', '#ec4899', '#8b5cf6', '#10b981'
 const blogLang = lang;
 const [blogPage] = paginate(blogPostsIn(blogLang), site.homePerPage);
 const steps = [
-  { icon: '📝', title: T('how.s1title'), text: T('how.s1text') },
-  { icon: '🪐', title: T('how.s2title'), text: T('how.s2text') },
-  { icon: '📊', title: T('how.s3title'), text: T('how.s3text') },
+  { title: T('how.s1title'), text: T('how.s1text') },
+  { title: T('how.s2title'), text: T('how.s2text') },
+  { title: T('how.s3title'), text: T('how.s3text') },
 ];
+// Bento tiles are placed in reading order; when a tile doesn't fit at the end of a
+// row, the tile before it widens to fill the row, so no card is left stranded next
+// to empty space. Spans are worked out for the 3-column (desktop) and 2-column
+// (tablet) grids; phones show one column.
+const natural = (t: Tile, cols: number) => (t.kind === 'cards' ? cols : t.kind === 'text' && t.wide ? Math.min(2, cols) : 1);
+function spans(tiles: Tile[], cols: number) {
+  const out = tiles.map((t) => natural(t, cols));
+  const alone = tiles.map(() => false);
+  let col = 0;
+  let rowStart = 0;
+  const closeRow = (end: number) => {
+    if (end > rowStart && col < cols) out[end - 1] += cols - col;
+    if (end - rowStart === 1) alone[rowStart] = true;
+  };
+  out.forEach((s, i) => {
+    if (col + s > cols) { closeRow(i); col = 0; rowStart = i; }
+    col += s;
+    if (col === cols) { closeRow(i + 1); col = 0; rowStart = i + 1; }
+  });
+  if (col > 0) closeRow(out.length);
+  return { span: out, alone };
+}
+const layout = (tiles: Tile[]) => {
+  const d = spans(tiles, 3);
+  const t = spans(tiles, 2);
+  return tiles.map((_, i) => ({ style: `--s3:${d.span[i]};--s2:${t.span[i]}`, b3: d.alone[i] && d.span[i] > 1, b2: t.alone[i] && t.span[i] > 1 }));
+};
 const strip = (s: string) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 // English keeps the imported structured data; translations get their own.
 const schema =
@@ -60,12 +87,12 @@ const schema =
       <div class="hero__intro">
         <div class="chip"><span class="chip-dot"></span>{T('hero.badge')}</div>
         <h1 class="display hero__title" set:html={T('hero.title')} />
+        <p class="lead hero__sub">{T('hero.subtitle')}</p>
       </div>
       <div class="hero__demo">
         <HeroDemo lang={lang} />
       </div>
       <div class="hero__more">
-        <p class="lead hero__sub">{T('hero.subtitle')}</p>
         <a href={`${L('/')}#what-makes`} class="hero__learn">{T('hero.learnMore')} <span aria-hidden="true">→</span></a>
       </div>
       <div class="hero__ways">
@@ -148,13 +175,6 @@ const schema =
     </div>
   </section>
 
-  <!-- MARQUEE -->
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee__track">
-      {[0, 1].map(() => dims.map((d) => <span class="marquee__item">{d.icon} {d.name}</span>))}
-    </div>
-  </div>
-
   <!-- HOW IT WORKS -->
   <section class="section how" id="how">
     <div class="container">
@@ -162,21 +182,18 @@ const schema =
         <span class="eyebrow">{T('how.eyebrow')}</span>
         <h2 class="h2" set:html={T('how.title')} />
       </div>
-      <div class="how__grid">
+      <ol class="how__steps">
         {steps.map((s, i) => (
-          <article class="how-card card" data-reveal data-tilt>
-            <span class="how-card__icon" aria-hidden="true">{s.icon}</span>
-            <span class="how-card__n">{T('how.step', { n: i + 1 })}</span>
+          <li class="how-step" data-reveal style={`--d:${i * 90}ms`}>
+            <span class="how-step__n" aria-hidden="true">{i + 1}</span>
+            <span class="how-step__label">{T('how.step', { n: i + 1 })}</span>
             <h3>{s.title}</h3>
             <p>{s.text}</p>
-          </article>
+          </li>
         ))}
-      </div>
+      </ol>
     </div>
   </section>
-
-  <!-- ANDROID APP (only when an APK release exists) -->
-  <AppDownload lang={lang} />
 
   <!-- NINE DIMENSIONS -->
   <section class="section dims">
@@ -185,15 +202,17 @@ const schema =
         <span class="eyebrow">{T('dims.eyebrow')}</span>
         <h2 class="h2" set:html={T('dims.title')} />
       </div>
-      <div class="dims__grid">
+      <ol class="dims__grid" data-reveal>
         {dims.map((d, i) => (
-          <article class="dim-card card" style={`--c:${colors[i]}`} data-n={String(i + 1).padStart(2, '0')} data-reveal data-tilt>
-            <span class="dim-card__icon" aria-hidden="true">{d.icon}</span>
-            <h3>{d.name}</h3>
-            <p>{d.desc}</p>
-          </article>
+          <li class="dim" style={`--c:${colors[i]}`}>
+            <span class="dim__icon" aria-hidden="true">{d.icon}</span>
+            <div class="dim__body">
+              <h3><span class="dim__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{d.name}</h3>
+              <p>{d.desc}</p>
+            </div>
+          </li>
         ))}
-      </div>
+      </ol>
       <a class="dims__guide" href={postIn(lang, 'complete-guide') ? L('/complete-guide/') : '/complete-guide/'} data-reveal>
         <span aria-hidden="true">📘</span>
         <span set:html={T('dims.guide')} />
@@ -201,6 +220,31 @@ const schema =
       </a>
     </div>
   </section>
+
+  <!-- RESEARCH: the studies behind the questions (English only until translated) -->
+  {lang === DEFAULT_LANG && (
+    <section class="section research" aria-labelledby="research-title">
+      <div class="container research__grid">
+        <div class="research__intro" data-reveal>
+          <span class="eyebrow">The research</span>
+          <h2 class="h2" id="research-title">What the test is <em>built on</em></h2>
+          <p class="lead">The questions and our guides draw on published social-psychology research. These are the studies we rely on most.</p>
+          <p class="research__note">The test is a tool for self-reflection. It is not a clinical or diagnostic assessment.</p>
+        </div>
+        <ol class="research__list">
+          {studies.map((st) => (
+            <li class="study" data-reveal>
+              <p class="study__finding">{st.finding}</p>
+              <p class="study__cite">
+                {st.authors} ({st.year}). <cite>{st.title}</cite>{/[?!]$/.test(st.title) ? '' : '.'} {st.journal}, {st.ref}.{' '}
+                <a href={`https://doi.org/${st.doi}`} rel="noopener" target="_blank">doi:{st.doi}<span class="sr-only"> (opens in a new tab)</span></a>
+              </p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
 
   <!-- KNOWLEDGE TOPICS (original home content, bento layout) -->
   <section class="section learn" aria-label={T('learn.aria')}>
@@ -219,16 +263,16 @@ const schema =
             {t.titleHtml && <h2 class="topic__title" id={t.headingId} set:html={t.titleHtml} />}
             {t.intro.length > 0 && <div class="topic__intro">{t.intro.map((p) => <p set:html={p} />)}</div>}
           </header>
-          <div class="bento">
-            {t.tiles.map((tile) =>
+          <div class="bento" id={`${t.id}-tiles`}>
+            {t.tiles.map((tile, ti) => [tile, layout(t.tiles)[ti]] as const).map(([tile, pos]) =>
               tile.kind === 'image' ? (
-                <figure class="tile tile--image" data-reveal set:html={tile.html} />
+                <figure class="tile tile--image" style={pos.style} data-b3={pos.b3 ? '' : undefined} data-b2={pos.b2 ? '' : undefined} data-reveal set:html={tile.html} />
               ) : tile.kind === 'cards' ? (
-                <div class={`tile tile--cards tile--${tile.variant}`} data-reveal set:html={tile.html} />
+                <div class={`tile tile--cards tile--${tile.variant}`} style={pos.style} data-reveal set:html={tile.html} />
               ) : tile.kind === 'quote' ? (
-                <blockquote class="tile tile--quote" data-reveal set:html={tile.html} />
+                <blockquote class="tile tile--quote" style={pos.style} data-reveal set:html={tile.html} />
               ) : (
-                <div class:list={['tile tile--text', { 'tile--wide': tile.wide }]} data-reveal>
+                <div class:list={['tile tile--text', { 'tile--wide': tile.wide }]} style={pos.style} data-reveal>
                   {tile.eyebrow && <span class="eyebrow">{tile.eyebrow}</span>}
                   {tile.title && <h3 id={tile.id} set:html={tile.title} />}
                   <Fragment set:html={tile.html} />
@@ -236,6 +280,12 @@ const schema =
               ),
             )}
           </div>
+          {t.tiles.length > 1 && (
+            <button type="button" class="btn topic__more" aria-expanded="true" aria-controls={`${t.id}-tiles`} data-topic-more hidden>
+              {T('hero.learnMore')}
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+          )}
         </article>
       ))}
     </div>
@@ -290,5 +340,42 @@ const schema =
   <script>
     import { initHome } from '../../scripts/home';
     initHome();
+
+    // Phones: each topic shows its intro and first card, and "Learn more" reveals
+    // the rest (everything stays in the page for search engines and without JS).
+    const phone = matchMedia('(max-width: 620px)');
+    const topics = [...document.querySelectorAll<HTMLElement>('.topic')].filter((t) => t.querySelector('[data-topic-more]'));
+    const expand = (topic: HTMLElement) => {
+      topic.classList.remove('is-collapsed');
+      const btn = topic.querySelector<HTMLButtonElement>('[data-topic-more]');
+      if (btn) { btn.hidden = true; btn.setAttribute('aria-expanded', 'true'); }
+    };
+    const collapse = () => {
+      if (!phone.matches) return topics.forEach(expand);
+      for (const topic of topics) {
+        if (topic.dataset.opened) continue;
+        topic.classList.add('is-collapsed');
+        const btn = topic.querySelector<HTMLButtonElement>('[data-topic-more]')!;
+        btn.hidden = false;
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    };
+    topics.forEach((topic) =>
+      topic.querySelector('[data-topic-more]')!.addEventListener('click', () => {
+        topic.dataset.opened = '1';
+        expand(topic);
+        topic.querySelector<HTMLElement>('.bento > :nth-child(2)')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }),
+    );
+    // A link to something inside a folded topic opens it first.
+    const openTarget = () => {
+      const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      const topic = el && el.closest<HTMLElement>('.topic.is-collapsed');
+      if (topic) { topic.dataset.opened = '1'; expand(topic); el.scrollIntoView(); }
+    };
+    collapse();
+    openTarget();
+    phone.addEventListener('change', collapse);
+    addEventListener('hashchange', openTarget);
   </script>
 </Base>

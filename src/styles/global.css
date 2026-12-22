@@ -220,7 +220,6 @@ button { font: inherit; color: inherit; }
 [dir='rtl'] .quiz__option { text-align: right; }
 [dir='rtl'] .quiz__cat { margin-left: 0; margin-right: auto; }
 [dir='rtl'] .dims__guide > span:last-child { margin-left: 0; margin-right: auto; }
-[dir='rtl'] .dim-card::after { right: auto; left: 20px; }
 [dir='rtl'] .breadcrumbs li + li::before { margin-right: 0; margin-left: 8px; }
 
 /* ---------- Footer ---------- */
